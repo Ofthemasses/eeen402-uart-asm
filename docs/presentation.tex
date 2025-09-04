@@ -1,0 +1,94 @@
+\documentclass{beamer}
+\usetheme{Madrid}
+
+\title{Algorithmic State Machines with UART}
+\author{Finlay Metcalfe}
+\institute[VUW]{Victoria University of Wellington \\ School of Engineering and Computer Science}
+\date{\vspace{1em}\tiny Licensed under 
+\href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{CC BY-NC-SA 4.0}. }
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{What is a UART?}
+ \textbf{Universal Asynchronous Receiver-Transmitter (UART)} is a peripheral device for asynchronous serial communication.
+  \begin{itemize}
+    \item Sends bits sequentially, from LSB to MSB.
+    \item Receiving and transmitting operations are usually split between two different state machines.
+    \item Receivers and transmitters can communicate as long as they share the same baud rate.
+    \item The baud rate determines how many clock cycles are required per bit:
+    \[
+      \frac{CLK\_FREQ}{BAUD\_RATE} = CLKS\_PER\_BIT
+    \]
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Implementing a UART Transmitter}
+    Our transmitter will implement the following specifications:
+    \begin{itemize}
+        \item The initial register values are set via a reset line.
+        \item A word and a start signal must be sent to load the word into a shift register before the word is sent. A busy line will be used to notify if the transmitter is ready to send the next word.
+        \item \textbf{A start bit} (0) followed by the \textbf{word}, and \textbf{a stop bit} (1) must be sent sequentially on the data line.
+        \item Each value sent to the data line must be held for CLKS\_PER\_BIT clock cycles.
+    \end{itemize}
+    \begin{figure}
+      \centering
+      \includegraphics[width=0.85\textwidth]{diagrams/uart-signal.png}
+      \caption{UART timing diagram (start bit, data bits, stop bit).\\
+      \scriptsize \href{https://commons.wikimedia.org/wiki/File:UART-signal.png}{EidenNor}, 
+      \href{https://creativecommons.org/licenses/by-sa/4.0}{CC BY-SA 4.0}, via Wikimedia Commons}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{Algorithmic State Machine (ASM) Charts}
+    ASM charts provide a way to describe both the control flow and the actions of a digital system:
+    \begin{itemize}
+        \item A system is divided into \textbf{states}, each representing a step in the operation.
+        \item \textbf{State boxes} show the active state and actions that always occur in that state.
+        \item \textbf{Decision boxes} introduce a condition that can branch the flow depending on whether it is true or false.
+        \item \textbf{Conditional output boxes} capture operations or signals that happen after the result of a decision.
+    \end{itemize}
+    \begin{figure}
+      \centering
+      \includegraphics[width=0.7\textwidth]{diagrams/asm-legend.png}
+    \end{figure}
+\end{frame}
+
+
+\begin{frame}{ASM Chart for a UART Transmitter}
+  \begin{columns}[T]
+    \begin{column}{0.35\textwidth}
+      \scriptsize
+      \begin{itemize}
+        \item \textbf{BAUD\_TICK} is set high by a counter every \texttt{CLKS\_PER\_BIT} cycles.
+        \item ASM charts omit the actual state registers (\texttt{CURRSTATE}); only symbolic states are drawn.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.65\textwidth}
+      \centering
+      \includegraphics[height=0.8\textheight,keepaspectratio]{diagrams/uart-asm-transmitter.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+\begin{frame}{Vivado Demonstration}
+  \begin{itemize}
+    \item Discuss VHDL UART transmitter implementation.
+    \item Run testbench simulation.
+    \item Observe waveform transitions across states.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Summary}
+  \begin{itemize}
+    \item UART defines a serial protocol with start, data, and stop bits. To create a UART transmitter to fit this protocol, a state machine can be used.
+    \item ASM charts can be used to design state machines, using states, decisions and conditionals.
+    \item The ASM description can be translated into VHDL for simulation and verification.
+  \end{itemize}
+\end{frame}
+
+\end{document}

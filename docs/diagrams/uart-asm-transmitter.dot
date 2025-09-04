@@ -1,0 +1,100 @@
+digraph UART_ASM_TRANSMITTER {
+  rankdir=TB
+  fontname="Helvetica"
+  node [fontname="Helvetica"]
+  edge [fontname="Helvetica"]
+
+  C_RST [shape=oval, label=
+        "TX_SERIAL &rarr; '1'\n" + 
+        "CURRSTATTE &rarr; S_IDLE\n" +
+        "TX_BUSY &rarr; '0'\n" +
+        "SHIFT_REG &rarr; '00000000'\n" +
+        "COUNTER &rarr; CLK_PER_BIT\n" +
+        "BIT_COUNTER &rarr; 7\n" +
+        "BAUD_TICK &rarr; '0'"
+  ]
+  D_RST [shape=diamond, label="RST_N"]
+
+  D_RST -> C_RST [label="1"]
+  D_RST -> IDLE [label="0"]
+
+  subgraph cluster_INITIAL {
+    label="Initial State"
+    style=dashed
+  }
+
+  subgraph cluster_IDLE {
+    style=dashed
+    IDLE [shape=box, label=
+      "S_IDLE\n"+
+      "TX_BUSY &rarr; '0'\n"+
+      "BAUD_TICK &rarr; '0'"
+    ]
+
+    D_IDLE_TXSTART [shape=diamond, label="TX_START"]
+    C_IDLE_LOAD [shape=oval, label=
+      "SHIFT_REG &rarr; TX_WORD\n"+
+      "TX_BUSY &rarr; '1'"
+    ]
+
+    IDLE -> D_IDLE_TXSTART
+    D_IDLE_TXSTART -> C_IDLE_LOAD [label="1"]
+    D_IDLE_TXSTART -> IDLE [label="0"]
+  }
+
+  C_IDLE_LOAD -> S_START
+
+  subgraph cluster_START {
+    style=dashed
+    S_START [shape=box, label=
+      "S_START\n"+
+      "TX_SERIAL &rarr; '0'"
+    ]
+
+    D_START_TICK [shape=diamond, label="BAUD_TICK"]
+    S_START -> D_START_TICK
+    D_START_TICK -> S_START [label="0"]
+  }
+  D_START_TICK -> DATA [label="1"]
+
+  subgraph cluster_DATA {
+    style=dashed
+    DATA [shape=box, label=
+      "S_DATA\n"+
+      "TX_SERIAL &rarr; SHIFT_REG(0)"
+    ]
+
+    D_DATA_TICK [shape=diamond, label="BAUD_TICK"]
+    C_DATA_SHIFT [shape=oval, label=
+      "BIT_COUNTER &rarr; BIT_COUNTER - 1\n"+
+      "SHIFT_REG &rarr; '0' & SHIFT_REG(7..1)"
+    ]
+    D_LASTBIT [shape=diamond, label="BIT_COUNTER"]
+    C_DATA_RESET [shape=oval, label=
+      "BIT_COUNTER &rarr; 7"
+    ]
+
+    DATA -> D_DATA_TICK
+    D_DATA_TICK -> DATA [label="0"]
+    D_DATA_TICK -> C_DATA_SHIFT [label="1"]
+    C_DATA_SHIFT -> D_LASTBIT
+    D_LASTBIT -> C_DATA_RESET [label="0"]
+    D_LASTBIT -> DATA [label="1"]
+  }
+
+  C_DATA_RESET -> STOP
+
+  subgraph cluster_STOP {
+    style=dashed
+    STOP [shape=box, label=
+      "S_STOP\n"+
+      "TX_SERIAL &rarr; '1'"
+    ]
+
+    D_STOP_TICK [shape=diamond, label="BAUD_TICK"]
+
+    STOP -> D_STOP_TICK
+    D_STOP_TICK -> STOP [label="0"]
+  }
+  D_STOP_TICK -> IDLE [label="1"]
+}

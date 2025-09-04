@@ -1,0 +1,16 @@
+digraph ASM_LEGEND {
+  rankdir=TB
+  fontname="Helvetica"
+  node [fontname="Helvetica"]
+  edge [fontname="Helvetica"]
+  
+  subgraph cluster_legend {
+    label="Legend"
+    style=dashed
+    fontsize=11
+    lg_state [shape=box,    label="State box\n(rectangle)"]
+    lg_dec   [shape=diamond,label="Decision box\n(diamond)"]
+    lg_cond  [shape=oval,   label="Conditional box\n(oval; from decision=1)"]
+  }
+
+}
